@@ -27,10 +27,10 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+    <div className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6">
       <Suspense
         fallback={
-          <div className="h-[360px] w-full max-w-md animate-pulse rounded-3xl border border-white/10 bg-[#0a0a0d]" />
+          <div className="h-[340px] w-full max-w-md animate-pulse rounded-xl border border-zinc-200 bg-white" />
         }
       >
         <LoginContent searchParams={searchParams} />

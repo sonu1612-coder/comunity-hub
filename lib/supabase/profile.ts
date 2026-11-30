@@ -1,10 +1,12 @@
 import { createAdminSupabaseClient } from "./admin";
 import { getSupabasePublicEnv } from "./env";
+import { readPreviewSession } from "./preview";
 import { createServerSupabaseClient } from "./server";
 import type { Profile, UserType } from "./types";
 
 export interface CurrentSessionProfile {
   configured: boolean;
+  previewMode: boolean;
   user: {
     id: string;
     email: string | undefined;
@@ -25,11 +27,24 @@ export function isOnboardingComplete(profile: Profile | null): boolean {
 
 /**
  * Fetches the authenticated user and their full profile via `public.my_profile()`.
- * Automatically promotes trust_level from 0 to 1 on the server once email is confirmed.
+ * When Supabase is not configured yet, falls back to the local preview cookie session.
  */
 export async function getCurrentUserProfile(): Promise<CurrentSessionProfile> {
   if (!getSupabasePublicEnv()) {
-    return { configured: false, user: null, profile: null };
+    const preview = await readPreviewSession();
+    if (!preview) {
+      return { configured: false, previewMode: true, user: null, profile: null };
+    }
+    return {
+      configured: false,
+      previewMode: true,
+      user: {
+        id: preview.id,
+        email: preview.email,
+        emailConfirmed: true,
+      },
+      profile: preview.profile,
+    };
   }
 
   const supabase = await createServerSupabaseClient();
@@ -38,7 +53,7 @@ export async function getCurrentUserProfile(): Promise<CurrentSessionProfile> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { configured: true, user: null, profile: null };
+    return { configured: true, previewMode: false, user: null, profile: null };
   }
 
   const emailConfirmed = Boolean(user.email_confirmed_at);
@@ -90,6 +105,7 @@ export async function getCurrentUserProfile(): Promise<CurrentSessionProfile> {
 
   return {
     configured: true,
+    previewMode: false,
     user: {
       id: user.id,
       email: user.email,

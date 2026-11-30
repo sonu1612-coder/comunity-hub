@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import {
+  createInitialPreviewProfile,
+  readPreviewSession,
+  writePreviewSession,
+} from "@/lib/supabase/preview";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   onboardingSchema,
@@ -29,22 +34,6 @@ export async function saveOnboardingAction(
     };
   }
 
-  if (!getSupabasePublicEnv()) {
-    return {
-      ok: false,
-      error: "Supabase environment variables are not configured.",
-    };
-  }
-
-  const supabase = await createServerSupabaseClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { ok: false, error: "Please sign in first." };
-  }
-
   const data = parsed.data;
   const normalizedPayload = {
     user_type: data.user_type,
@@ -52,10 +41,7 @@ export async function saveOnboardingAction(
     display_name: data.display_name,
     institution: data.institution,
     grade: data.user_type === "school_student" ? (data.grade ?? null) : null,
-    stream:
-      data.user_type === "professional"
-        ? (data.stream?.trim() || null)
-        : (data.stream?.trim() || null),
+    stream: data.stream?.trim() || null,
     target_exam:
       data.user_type === "professional"
         ? null
@@ -66,6 +52,35 @@ export async function saveOnboardingAction(
         : null,
     is_minor: data.user_type === "professional" ? false : data.is_minor,
   };
+
+  if (!getSupabasePublicEnv()) {
+    const existing =
+      (await readPreviewSession()) ??
+      createInitialPreviewProfile("preview@communityhub.in", data.user_type);
+
+    await writePreviewSession({
+      ...existing,
+      profile: {
+        ...existing.profile,
+        ...normalizedPayload,
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/onboarding");
+    revalidatePath("/profile");
+
+    return { ok: true, data: { redirectTo: "/profile" } };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Please sign in first." };
+  }
 
   // Server-only admin update is used for onboarding so `user_type`, `is_minor`,
   // and `trust_level` (0 -> 1 upon confirmed email) stay server-controlled per 0001_init.sql.
@@ -101,6 +116,7 @@ export async function saveOnboardingAction(
     return { ok: false, error: error.message };
   }
 
+  revalidatePath("/");
   revalidatePath("/onboarding");
   revalidatePath("/profile");
 

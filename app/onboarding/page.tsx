@@ -12,27 +12,28 @@ export const metadata: Metadata = {
 async function OnboardingContent() {
   const { configured, user, profile } = await getCurrentUserProfile();
 
-  if (!configured) {
-    redirect("/login");
-  }
-
-  if (!user) {
+  if (configured && !user) {
     redirect("/login?next=/onboarding");
   }
 
-  return <OnboardingForm initialProfile={profile} email={user.email} />;
+  return (
+    <OnboardingForm
+      initialProfile={profile}
+      email={user?.email ?? "preview@communityhub.in"}
+    />
+  );
 }
 
 export default function OnboardingPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
       <Suspense
         fallback={
-          <div className="mx-auto w-full max-w-xl space-y-5 rounded-3xl border border-white/10 bg-[#0a0a0d] p-6 sm:p-8">
-            <Skeleton className="h-4 w-24 bg-white/10" />
-            <Skeleton className="h-8 w-3/4 bg-white/10" />
-            <Skeleton className="h-24 w-full rounded-2xl bg-white/10" />
-            <Skeleton className="h-12 w-full rounded-xl bg-white/10" />
+          <div className="mx-auto w-full max-w-xl space-y-4 rounded-xl border border-zinc-200 bg-white p-6">
+            <Skeleton className="h-4 w-24 bg-zinc-100" />
+            <Skeleton className="h-7 w-2/3 bg-zinc-100" />
+            <Skeleton className="h-20 w-full rounded-lg bg-zinc-100" />
+            <Skeleton className="h-11 w-full rounded-lg bg-zinc-100" />
           </div>
         }
       >

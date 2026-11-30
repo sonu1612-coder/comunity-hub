@@ -3,6 +3,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import {
+  clearPreviewSession,
+  createInitialPreviewProfile,
+  writePreviewSession,
+} from "@/lib/supabase/preview";
 import { getCurrentUserProfile, isOnboardingComplete } from "@/lib/supabase/profile";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -33,6 +38,33 @@ async function resolveSiteOrigin(): Promise<string> {
   return "http://localhost:3000";
 }
 
+export async function startPreviewSignupAction(
+  input: SendOtpInput
+): Promise<ActionResult<{ redirectTo: string }>> {
+  if (getSupabasePublicEnv()) {
+    return {
+      ok: false,
+      error: "Live authentication is enabled. Use Email OTP signup.",
+    };
+  }
+
+  const parsed = sendOtpSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Enter a valid email address",
+    };
+  }
+
+  const session = createInitialPreviewProfile(
+    parsed.data.email,
+    parsed.data.userType ?? "school_student"
+  );
+  await writePreviewSession(session);
+
+  return { ok: true, data: { redirectTo: "/onboarding" } };
+}
+
 export async function sendEmailOtpAction(
   input: SendOtpInput
 ): Promise<ActionResult<{ email: string }>> {
@@ -48,7 +80,7 @@ export async function sendEmailOtpAction(
     return {
       ok: false,
       error:
-        "Supabase environment variables are not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.",
+        "Supabase environment variables are not configured yet. Use preview signup without authentication.",
     };
   }
 
@@ -112,6 +144,8 @@ export async function signOutAction(): Promise<void> {
   if (getSupabasePublicEnv()) {
     const supabase = await createServerSupabaseClient();
     await supabase.auth.signOut();
+  } else {
+    await clearPreviewSession();
   }
   redirect("/");
 }
