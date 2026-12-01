@@ -8,9 +8,9 @@ export function SiteHeaderFallback() {
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-xs font-bold tracking-tight text-white">
-            CH
+            S
           </span>
-          <span className="text-sm font-semibold text-zinc-900">Community Hub</span>
+          <span className="text-sm font-semibold text-zinc-900">Sangam</span>
         </Link>
         <div className="h-8 w-24 animate-pulse rounded-md bg-zinc-100" />
       </div>
@@ -28,16 +28,16 @@ export async function SiteHeader() {
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-zinc-900 text-xs font-bold tracking-tight text-white">
-              CH
+              S
             </span>
             <span className="text-sm font-semibold tracking-tight text-zinc-900">
-              Community Hub
+              Sangam
             </span>
           </Link>
 
           <nav className="hidden items-center gap-1 sm:flex">
             <Link
-              href="/"
+              href="/dashboard"
               className="rounded-md px-2.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
             >
               Dashboard

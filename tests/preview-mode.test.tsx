@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { DoubtWorkspace } from "@/components/dashboard/doubt-workspace";
+import { SangamLanding } from "@/components/landing/sangam-landing";
 import { createInitialPreviewProfile } from "@/lib/supabase/preview";
 
 describe("Preview signup & dashboard workspace", () => {
@@ -33,5 +34,27 @@ describe("Preview signup & dashboard workspace", () => {
     expect(
       screen.getByText(/nephron loop ascending and descending/i)
     ).toBeInTheDocument();
+  });
+
+  it("renders Sangam landing page and switches category chips", () => {
+    render(
+      <SangamLanding
+        isSignedIn={false}
+        isOnboarded={false}
+        displayName={null}
+      />
+    );
+
+    expect(
+      screen.getByText(/Where every learner finds their way/i)
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+      "href",
+      "/dashboard"
+    );
+
+    const jeeChip = screen.getByRole("button", { name: /JEE · PCM/i });
+    fireEvent.click(jeeChip);
+    expect(jeeChip.className).toContain("act");
   });
 });

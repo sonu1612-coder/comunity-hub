@@ -147,5 +147,5 @@ export async function signOutAction(): Promise<void> {
   } else {
     await clearPreviewSession();
   }
-  redirect("/");
+  redirect("/dashboard");
 }
