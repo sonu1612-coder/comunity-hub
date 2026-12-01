@@ -2,6 +2,7 @@ export type UserType = "school_student" | "college_student" | "professional";
 export type StaffRole = "none" | "moderator" | "admin";
 export type VerificationStatus = "none" | "pending" | "verified" | "rejected";
 export type ModerationStatus = "pending" | "approved" | "rejected";
+export type AudienceType = "school" | "college" | "professional" | "all";
 
 export interface Profile {
   id: string;
